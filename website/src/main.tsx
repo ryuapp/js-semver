@@ -1,41 +1,26 @@
-import { hydrate, render } from "preact";
-
-import { NotFound } from "./404.tsx";
-import { App } from "./app.tsx";
+import { hydrateRoot } from "react-dom/client";
 import "./styles.css";
+import wasmUrl from "../wasm/pkg/js_semver_website_wasm_bg.wasm" with { type: "file" };
+import { Playground } from "./playground.tsx";
+import { initJsSemver } from "./utils/js-semver.ts";
 
-const root = document.getElementById("root");
+const root = document.getElementById("playground");
+if (!root) throw new Error("Missing playground");
 
-if (root === null) {
-  throw new Error("Missing #root element");
-}
-
-const pathname = globalThis.location.pathname;
-const isWebsitePath = pathname === "/" || pathname === "/index.html";
-
-document.title = isWebsitePath
-  ? "js-semver - semver crate compliant with node-semver"
-  : "Not Found";
-
-const revealRoot = () => {
-  root.hidden = false;
-
-  const targetId = globalThis.location.hash.slice(1);
-  if (targetId.length > 0) {
-    requestAnimationFrame(() => {
-      document.getElementById(targetId)?.scrollIntoView();
-    });
-  }
-};
-
-const app = isWebsitePath ? <App onWasmSettled={revealRoot} /> : <NotFound />;
-
-if (root.hasChildNodes()) {
-  hydrate(app, root);
-} else {
-  render(app, root);
-}
-
-if (!isWebsitePath) {
-  revealRoot();
+try {
+  await initJsSemver(wasmUrl);
+  hydrateRoot(
+    root,
+    <Playground
+      search={root.dataset.search ?? ""}
+      commitHash={root.dataset.commit}
+    />,
+  );
+} catch (error) {
+  console.error(error);
+  const message = document.createElement("p");
+  message.role = "alert";
+  message.textContent =
+    "The interactive playground could not load. Reload the page to try again.";
+  root.prepend(message);
 }

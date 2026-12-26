@@ -1,0 +1,64 @@
+.benchmarks {
+  margin-top: 1.75rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.benchmarks h2 {
+  color: var(--text);
+}
+.benchmarks p {
+  line-height: 1.625;
+  margin-top: 0.5rem;
+}
+.benchmarks .description {
+  color: #525252;
+}
+.benchmarks .versions {
+  margin-top: 1.5rem;
+}
+.source {
+  font-family: var(--mono);
+}
+
+.chart {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font: 0.875rem/1.25rem var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.row {
+  border-bottom: 1px solid var(--line);
+  padding-block: 1rem;
+}
+.row h3 {
+  overflow-wrap: anywhere;
+  color: #404040;
+  font-weight: 400;
+  margin-bottom: 0.75rem;
+}
+.series {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 6.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  --bar: #d4d4d4;
+}
+.series:first-of-type {
+  color: #0a0a0a;
+  font-weight: 600;
+  --bar: var(--text);
+}
+.series + .series {
+  margin-top: 0.625rem;
+}
+.series span:last-child {
+  text-align: right;
+}
+.track {
+  height: 0.625rem;
+  background: #f5f5f5;
+}
+.track div {
+  height: 100%;
+  background: var(--bar);
+}

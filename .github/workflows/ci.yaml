@@ -179,6 +179,9 @@ jobs:
 
   website:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@v2.24.0
@@ -186,8 +189,6 @@ jobs:
           egress-policy: block
           allowed-endpoints: >
             crates.io:443
-            deno.com:443
-            dl.deno.land:443
             github.com:443
             api.github.com:443
             release-assets.githubusercontent.com:443
@@ -196,30 +197,21 @@ jobs:
             static.crates.io:443
             static.rust-lang.org:443
             mise.jdx.dev:443
-            jsr.io:443
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: denoland/setup-deno@v2.0.5
+      - uses: oven-sh/setup-bun@v2.2.0
         with:
-          deno-version: v2.x
-          cache: true
+          bun-version-file: website/package.json
       - uses: actions-rust-lang/setup-rust-toolchain@v2.0.1
         with:
           target: wasm32-unknown-unknown
       - uses: jdx/mise-action@v5.1.2
 
-      - run: deno task wasm:build
-        working-directory: website
-      - run: deno fmt --check
-        working-directory: website
-      - run: deno lint
-        working-directory: website
-      - run: deno task test
-        working-directory: website
-      - run: deno check --unstable-tsgo .
-        working-directory: website
-      - run: deno task build
-        working-directory: website
+      - run: bun install --frozen-lockfile
+      - run: bun run fmt:check
+      - run: bun run lint
+      - run: bun run build
         env:
-          VITE_COMMIT_HASH: ${{ github.sha }}
+          COMMIT_HASH: ${{ github.sha }}
+      - run: bun run typecheck

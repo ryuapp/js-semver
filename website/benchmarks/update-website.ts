@@ -1,3 +1,5 @@
+import manifest from "../../Cargo.toml";
+
 type BenchEvent = {
   type: "bench";
   name: string;
@@ -10,15 +12,12 @@ type ResultRow = {
   nodeSemverNs: number;
 };
 
-const repositoryRoot = new URL("../../", import.meta.url);
-
 async function runBenchmarks() {
-  const command = new Deno.Command("cargo", {
-    args: [
+  const output = Bun.spawnSync({
+    cmd: [
+      "cargo",
       "+nightly",
       "bench",
-      "--manifest-path",
-      "benchmarks/Cargo.toml",
       "--bench",
       "comparison",
       "--",
@@ -27,16 +26,15 @@ async function runBenchmarks() {
       "-Z",
       "unstable-options",
     ],
-    cwd: new URL("../", import.meta.url),
-    stdout: "piped",
+    cwd: import.meta.dir,
+    stderr: "inherit",
   });
-  const output = await command.output();
   if (!output.success) {
-    throw new Error(`Benchmarks failed with exit code ${output.code}`);
+    throw new Error(`Benchmarks failed with exit code ${output.exitCode}`);
   }
 
   const measurements = new Map<string, number>();
-  for (const line of new TextDecoder().decode(output.stdout).split("\n")) {
+  for (const line of output.stdout.toString().split("\n")) {
     try {
       const event = JSON.parse(line) as BenchEvent;
       if (event.type === "bench") measurements.set(event.name, event.median);
@@ -45,17 +43,6 @@ async function runBenchmarks() {
     }
   }
   return measurements;
-}
-
-async function readPackageVersion() {
-  const manifest = await Deno.readTextFile(
-    new URL("Cargo.toml", repositoryRoot),
-  );
-  const match = /^version = "([^"]+)"$/m.exec(manifest);
-  if (match === null) {
-    throw new Error("Unable to read the js-semver package version");
-  }
-  return match[1];
 }
 
 const measurements = await runBenchmarks();
@@ -81,11 +68,11 @@ const nativeRows: ResultRow[] = nativeCases.map(({ label, name }) => ({
 const result = {
   generatedAt: new Date().toISOString(),
   native: {
-    jsSemverVersion: await readPackageVersion(),
+    jsSemverVersion: manifest.package.version,
     nodeSemverVersion: "2.2.0",
     rows: nativeRows,
   },
 };
 
 const destination = new URL("results.json", import.meta.url);
-await Deno.writeTextFile(destination, `${JSON.stringify(result, null, 2)}\n`);
+await Bun.write(destination, `${JSON.stringify(result, null, 2)}\n`);

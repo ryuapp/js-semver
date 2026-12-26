@@ -1,0 +1,103 @@
+.page {
+  max-width: 36rem;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: 0 1rem 2rem;
+}
+@media (min-width: 48rem) {
+  .page {
+    padding: 0 0 3.5rem;
+  }
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+.github {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 0.5px solid var(--line);
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #404040;
+  transition:
+    border-color 150ms,
+    color 150ms;
+}
+.github:hover {
+  border-color: #a3a3a3;
+  color: var(--text);
+}
+.intro {
+  line-height: 1.625;
+}
+.intro a {
+  white-space: nowrap;
+}
+.usedBy {
+  margin-top: 1.75rem;
+}
+.logos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0.75rem;
+  border-block: 1px solid var(--line);
+}
+.logos a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 6rem;
+  padding-inline: 1.25rem;
+  transition: background-color 150ms;
+}
+.logos a + a {
+  border-left: 1px solid var(--line);
+}
+.logos a:hover {
+  background-color: #fafafa;
+}
+.logos img {
+  width: 9rem;
+}
+.footer {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  font: 0.875rem/1.625 var(--mono);
+  color: var(--muted);
+}
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.footer p {
+  margin-top: 0.75rem;
+}
+.footer p a {
+  text-decoration: none;
+}
+
+.notFound h1 {
+  font-size: 3rem;
+  line-height: 1;
+}
+.notFound p {
+  margin-top: 1.25rem;
+  line-height: 1.375;
+}
+.notFound a {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}

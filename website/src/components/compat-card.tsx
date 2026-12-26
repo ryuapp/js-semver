@@ -1,4 +1,4 @@
-import { Hexagon } from "lucide-preact";
+import { Hexagon } from "lucide-react";
 import semver from "semver";
 
 import { buildCompatIssueUrl } from "../utils/issues.ts";
@@ -13,117 +13,53 @@ import { ResultCard } from "./result-card.tsx";
 type CompatCardProps = {
   rangeInput: string;
   versionInput: string;
-  rangeResult: ParseResult | null;
-  versionResult: ParseResult | null;
-  satisfiesResult: SatisfiesResult | null;
-  loading?: boolean;
+  rangeResult: ParseResult;
+  versionResult: ParseResult;
+  satisfiesResult: SatisfiesResult;
   commitHash?: string;
 };
 
-export function CompatCard(
-  {
-    rangeInput,
-    versionInput,
-    rangeResult,
-    versionResult,
-    satisfiesResult,
-    loading = false,
-    commitHash,
-  }: CompatCardProps,
-) {
-  const hasResults = !(
-    rangeResult === null || versionResult === null || satisfiesResult === null
-  );
-  let allMatch: boolean | null = null;
-
-  if (hasResults) {
-    const nodeRangeOk = semver.validRange(rangeInput) !== null;
-    const nodeVersionOk = semver.valid(versionInput) !== null;
-    const nodeSatisfies = getNodeSatisfies(
-      nodeRangeOk,
-      nodeVersionOk,
-      versionInput,
-      rangeInput,
-    );
-
-    allMatch = isParseOk(rangeResult) === nodeRangeOk &&
-      isParseOk(versionResult) === nodeVersionOk &&
-      satisfiesResult.value === nodeSatisfies;
-  }
-
-  if (loading) {
-    return (
-      <ResultCard
-        title="node-semver compat"
-        tone="neutral"
-        label={allMatch === null ? "Pending" : getCompatLabel(allMatch)}
-        labelMotion="into-icon"
-        icon={<Hexagon aria-hidden="true" size={16} strokeWidth={2} />}
-        pending
-      />
-    );
-  }
-
-  if (allMatch === null) {
-    return (
-      <ResultCard
-        title="node-semver compat"
-        tone="neutral"
-        label="Pending"
-        detail="Range parse: pending\nVersion parse: pending\nSatisfies: pending"
-        icon={<Hexagon aria-hidden="true" size={16} strokeWidth={2} />}
-      />
-    );
-  }
-
-  const issueUrl = buildCompatIssueUrl(rangeInput, versionInput, commitHash);
+export function CompatCard({
+  rangeInput,
+  versionInput,
+  rangeResult,
+  versionResult,
+  satisfiesResult,
+  commitHash,
+}: CompatCardProps) {
+  const nodeRangeOk = semver.validRange(rangeInput) !== null;
+  const nodeVersionOk = semver.valid(versionInput) !== null;
+  const nodeSatisfies =
+    nodeRangeOk && nodeVersionOk
+      ? semver.satisfies(versionInput, rangeInput)
+      : null;
+  const allMatch =
+    "canonical" in rangeResult === nodeRangeOk &&
+    "canonical" in versionResult === nodeVersionOk &&
+    satisfiesResult.value === nodeSatisfies;
 
   return (
     <ResultCard
-      title="node-semver compat"
+      title="node-semver compatibility"
       tone={getCompatTone(allMatch)}
       label={getCompatLabel(allMatch)}
-      labelMotion="from-icon"
-      detail={getCompatDetail(allMatch, issueUrl)}
+      detail={
+        allMatch
+          ? "The result follows node-semver parsing and range semantics."
+          : getIssueDetail(
+              buildCompatIssueUrl(rangeInput, versionInput, commitHash),
+            )
+      }
       icon={<Hexagon aria-hidden="true" size={16} strokeWidth={2} />}
     />
   );
 }
 
-function getCompatDetail(allMatch: boolean, issueUrl: string) {
-  if (allMatch) {
-    return "The result follows node-semver parsing and range semantics.";
-  }
-
+function getIssueDetail(issueUrl: string) {
   return (
     <>
-      Compatibility issues are found in the result. Please report them easily
-      using the following link:
-      <br />
-      <a class="font-medium underline underline-offset-4" href={issueUrl}>
-        GitHub Issues
-      </a>
+      This result differs from node-semver. Report the difference on{" "}
+      <a href={issueUrl}>GitHub Issues</a>.
     </>
   );
-}
-
-function getNodeSatisfies(
-  nodeRangeOk: boolean,
-  nodeVersionOk: boolean,
-  versionInput: string,
-  rangeInput: string,
-) {
-  if (nodeRangeOk && nodeVersionOk) {
-    return semver.satisfies(versionInput, rangeInput);
-  }
-
-  return null;
-}
-
-function isParseOk(result: ParseResult): boolean {
-  if (result === null) {
-    return false;
-  }
-
-  return "canonical" in result;
 }

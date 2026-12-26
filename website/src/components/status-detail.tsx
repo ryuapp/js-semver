@@ -1,69 +1,33 @@
-import type {
-  ParseResult,
-  SatisfiesResult,
-  StatusResult,
-} from "../utils/result.tsx";
+import type { ParseResult, SatisfiesResult } from "../utils/result.tsx";
 import { getParseStatus, getSatisfiesStatus } from "../utils/result.tsx";
 
 type RangeStatusDetailProps = {
-  result: ParseResult | null;
+  result: ParseResult;
 };
 
-export function RangeStatusDetail(
-  { result }: RangeStatusDetailProps,
-) {
+export function RangeStatusDetail({ result }: RangeStatusDetailProps) {
   const status = getParseStatus(result);
-
-  return (
-    <div class="grid gap-1">
-      <div class={getStatusClassName(status.tone)}>
-        <span>{status.content}</span>
-      </div>
-      <div class="hidden" aria-hidden="true">
-        <span>1.0.0 satisfies *</span>
-      </div>
-    </div>
-  );
+  return <div data-tone={status.tone}>{status.content}</div>;
 }
 
 type VersionStatusDetailProps = {
-  parseResult: ParseResult | null;
-  satisfiesResult: SatisfiesResult | null;
+  parseResult: ParseResult;
+  satisfiesResult: SatisfiesResult;
 };
 
-export function VersionStatusDetail(
-  { parseResult, satisfiesResult }: VersionStatusDetailProps,
-) {
+export function VersionStatusDetail({
+  parseResult,
+  satisfiesResult,
+}: VersionStatusDetailProps) {
   const parseStatus = getParseStatus(parseResult);
   const satisfiesStatus = getSatisfiesStatus(satisfiesResult);
 
   return (
-    <div class="grid gap-1">
-      <div class={getStatusClassName(parseStatus.tone)}>
-        <span>{parseStatus.content}</span>
-      </div>
-      {renderSatisfiesLine(satisfiesStatus)}
-    </div>
+    <>
+      <div data-tone={parseStatus.tone}>{parseStatus.content}</div>
+      {satisfiesStatus.content !== null && (
+        <div data-tone={satisfiesStatus.tone}>{satisfiesStatus.content}</div>
+      )}
+    </>
   );
-}
-
-function renderSatisfiesLine(status: StatusResult) {
-  if (status.content === null) {
-    return (
-      <div class="hidden" aria-hidden="true">
-        <span>1.0.0 satisfies *</span>
-      </div>
-    );
-  }
-
-  return (
-    <div class={getStatusClassName(status.tone)}>
-      <span>{status.content}</span>
-    </div>
-  );
-}
-
-function getStatusClassName(tone: StatusResult["tone"]): string {
-  const base = "leading-relaxed";
-  return tone === "bad" ? `${base} text-red-700` : base;
 }
