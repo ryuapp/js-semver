@@ -1,13 +1,14 @@
-import type { ComponentChildren } from "preact";
+import styles from "../playground.module.css";
+import type { ReactNode } from "react";
 
 type AnnotatedTextProps = {
-  children: ComponentChildren;
+  children: ReactNode;
 };
 
 export function AnnotatedText({ children }: AnnotatedTextProps) {
   return (
     <>
-      <svg class="absolute h-0 w-0" aria-hidden="true">
+      <svg className={styles.filter} aria-hidden="true">
         <defs>
           <filter
             id="annotated-text-rough"
@@ -33,11 +34,10 @@ export function AnnotatedText({ children }: AnnotatedTextProps) {
           </filter>
         </defs>
       </svg>
-      <span class="relative mr-1 inline-block whitespace-nowrap font-mono text-sm tracking-wider text-neutral-500">
+      <span className={styles.annotation}>
         {children}
         <svg
           aria-hidden="true"
-          class="pointer-events-none absolute bottom-[-0.32em] left-[-1%] h-[0.5em] w-[102%] text-neutral-400"
           viewBox="0 0 140 10"
           fill="none"
           preserveAspectRatio="none"

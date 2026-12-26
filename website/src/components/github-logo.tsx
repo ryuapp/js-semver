@@ -3,7 +3,9 @@ export function GitHubLogo() {
   return (
     <svg
       aria-hidden="true"
-      class="size-3.5 fill-current"
+      width={14}
+      height={14}
+      fill="currentColor"
       viewBox="0 0 24 24"
       xmlns="http://www.w3.org/2000/svg"
     >

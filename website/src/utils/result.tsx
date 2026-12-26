@@ -1,29 +1,22 @@
-import type { ComponentChildren } from "preact";
-import { Check, X } from "lucide-preact";
+import type { ReactNode } from "react";
+import { Check, X } from "lucide-react";
 
 export type InputTone = "default" | "good" | "bad";
 
-export type ParseResult =
-  | { canonical: string }
-  | { error: string }
-  | null;
+export type ParseResult = { canonical: string } | { error: string };
 
 export type SatisfiesResult = {
   rangeCanonical: string;
   versionCanonical: string;
   value: boolean | null;
-} | null;
+};
 
 export type StatusResult = {
   tone: "good" | "bad" | "neutral";
-  content: ComponentChildren;
+  content: ReactNode;
 };
 
-export function getTrailingVisual(result: ParseResult | null) {
-  if (result === null) {
-    return null;
-  }
-
+export function getTrailingVisual(result: ParseResult) {
   if ("canonical" in result) {
     return <Check aria-hidden="true" size={18} strokeWidth={2.4} />;
   }
@@ -31,28 +24,11 @@ export function getTrailingVisual(result: ParseResult | null) {
   return <X aria-hidden="true" size={18} strokeWidth={2.4} />;
 }
 
-export function getInputTone(
-  result: ParseResult | null,
-): InputTone {
-  if (result === null) {
-    return "default";
-  }
-
-  if ("canonical" in result) {
-    return "good";
-  }
-
-  return "bad";
+export function getInputTone(result: ParseResult): InputTone {
+  return "canonical" in result ? "good" : "bad";
 }
 
-export function getParseStatus(result: ParseResult | null): StatusResult {
-  if (result === null) {
-    return {
-      tone: "neutral",
-      content: "Pending",
-    };
-  }
-
+export function getParseStatus(result: ParseResult): StatusResult {
   if ("error" in result) {
     return {
       tone: "bad",
@@ -64,22 +40,13 @@ export function getParseStatus(result: ParseResult | null): StatusResult {
     tone: "good",
     content: (
       <>
-        Parseable and normalize to <code>{result.canonical}</code>
+        Normalizes to <code>{result.canonical}</code>
       </>
     ),
   };
 }
 
-export function getSatisfiesStatus(
-  result: SatisfiesResult | null,
-): StatusResult {
-  if (result === null) {
-    return {
-      tone: "neutral",
-      content: "Pending",
-    };
-  }
-
+export function getSatisfiesStatus(result: SatisfiesResult): StatusResult {
   if (result.value === null) {
     return {
       tone: "neutral",
@@ -91,8 +58,7 @@ export function getSatisfiesStatus(
     tone: getSatisfiesTone(result.value),
     content: (
       <>
-        <code>{result.versionCanonical}</code> {getSatisfiesVerb(result.value)}
-        {" "}
+        <code>{result.versionCanonical}</code> {getSatisfiesVerb(result.value)}{" "}
         <code>{result.rangeCanonical}</code>
       </>
     ),

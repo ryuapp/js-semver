@@ -14,12 +14,12 @@ export function getDefaultVersion(): string {
   return DEFAULT_VERSION;
 }
 
-export function readInputsFromQuery(): PlaygroundQueryState {
-  const url = new URL(location.href);
+export function readInputsFromQuery(search: string): PlaygroundQueryState {
+  const params = new URLSearchParams(search);
 
   return {
-    rangeInput: url.searchParams.get("range") ?? DEFAULT_RANGE,
-    versionInput: url.searchParams.get("version") ?? DEFAULT_VERSION,
+    rangeInput: params.get("range") ?? DEFAULT_RANGE,
+    versionInput: params.get("version") ?? DEFAULT_VERSION,
   };
 }
 

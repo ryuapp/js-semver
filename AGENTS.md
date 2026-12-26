@@ -20,15 +20,24 @@ cargo test -p js-semver --no-default-features --features serde
 
 # Website
 
-Run website commands from `website`:
+Run the website checks from `website` with the Bun version pinned in `package.json`, wasm-pack from `mise.toml`, and the Rust target `wasm32-unknown-unknown`.
 
 ```console
-deno task build
-deno task test
-deno task bench:crate
+bun install --frozen-lockfile
+bun run fmt:check
+bun run lint
+bun run build
+bun run typecheck
+bun run bench:crate
 ```
 
-The website WASM build uses `website/wasm/profile.toml`; keep the `website` Cargo profile there instead of the workspace root.
+`bun run build` generates the WASM bindings needed by `bun run typecheck`.
+Keep the `website` Cargo profile in `website/wasm/profile.toml`.
+
+Use `bun run dev` for development and `bun run start` for production SSR.
+Both render the requested range and version on the server.
+Use `bun run preview` after `bun run build` to check the static GitHub Pages output in `dist`.
+The static page renders the default example at build time and applies URL parameters during hydration.
 
 # Packaging
 
