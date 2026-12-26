@@ -48,7 +48,7 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@v2.0.1
         with:
           target: wasm32-unknown-unknown
-      - uses: jdx/mise-action@v5.1.2
+      - uses: jdx/mise-action@v5.6.0
       - run: bun install --frozen-lockfile
         working-directory: website
       - name: Build website
